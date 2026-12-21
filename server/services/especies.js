@@ -1,6 +1,7 @@
 import { derivarTipo } from '../rules/tipos.js';
 import { erro } from '../http.js';
 import { nomeOriginal } from '../rules/nomes.js';
+import { classificar } from '../rules/captura.js';
 
 const DIA = 86400000;
 const CATALOGO_TTL = 7 * DIA;
@@ -69,10 +70,10 @@ export function criarServicoEspecies({ pool, config, fetchFn = fetch, agora = ()
       const cor = d.color?.name ?? 'white';
       const tipo = derivarTipo({ habitat, cor });
       const { rows: [novo] } = await pool.query(
-        `INSERT INTO especies_cache (id, nome, habitat, cor, tipo) VALUES ($1,$2,$3,$4,$5)
-         ON CONFLICT (id) DO UPDATE SET nome=$2, habitat=$3, cor=$4, tipo=$5, atualizado_em=now()
+        `INSERT INTO especies_cache (id, nome, habitat, cor, tipo, raridade, taxa_captura) VALUES ($1,$2,$3,$4,$5,$6,$7)
+         ON CONFLICT (id) DO UPDATE SET nome=$2, habitat=$3, cor=$4, tipo=$5, raridade=$6, taxa_captura=$7, atualizado_em=now()
          RETURNING *`,
-        [id, nomeOriginal(id), habitat, cor, tipo],
+        [id, nomeOriginal(id), habitat, cor, tipo, classificar({ id, is_mythical: d.is_mythical, is_legendary: d.is_legendary, capture_rate: d.capture_rate }), Number.isInteger(d.capture_rate) ? d.capture_rate : null],
       );
       return novo;
     } catch (e) {
@@ -81,5 +82,12 @@ export function criarServicoEspecies({ pool, config, fetchFn = fetch, agora = ()
     }
   }
 
-  return { buscar, obter, garantirCatalogo };
+  /** Números de todas as espécies do catálogo (usado no sorteio e no Lumidex). */
+  async function ids() {
+    await garantirCatalogo();
+    const { rows } = await pool.query('SELECT id FROM catalogo_especies ORDER BY id');
+    return rows.map((r) => r.id);
+  }
+
+  return { buscar, obter, garantirCatalogo, ids };
 }

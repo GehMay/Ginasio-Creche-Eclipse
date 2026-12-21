@@ -1,4 +1,4 @@
-import { TIPOS, STATUS_RESERVA, STATUS_DESAFIO } from './util.js';
+import { TIPOS, RARIDADES, STATUS_RESERVA, STATUS_DESAFIO } from './util.js';
 
 /* ---------- Criaturas ORIGINAIS ----------
    Geradas por semente (número da espécie): corpo, orelhas, cauda, olhos, boca e marcas variam;
@@ -15,7 +15,7 @@ const CORPOS = [
   { d: 'M100 38 C140 38 154 70 150 100 C148 126 130 134 120 138 C140 142 146 160 134 170 L66 170 C54 160 60 142 80 138 C70 134 52 126 50 100 C46 70 60 38 100 38z', olho: 88, orelha: [38, 52], braco: 150 },
 ];
 
-export function Avatar({ especieId = 0, tipo = 'lunar', tamanho = 120, flutuar = true }) {
+export function Avatar({ especieId = 0, tipo = 'lunar', tamanho = 120, flutuar = true, modo = 'cor' }) {
   const cor = (TIPOS[tipo] ?? TIPOS.lunar).cor;
   const r = prng(especieId + 7);
   const esc = (n) => Math.floor(r() * n);
@@ -75,7 +75,7 @@ export function Avatar({ especieId = 0, tipo = 'lunar', tamanho = 120, flutuar =
   }[tipo];
 
   return (
-    <svg className={flutuar ? 'avatar flutua' : 'avatar'} width={tamanho} height={tamanho} viewBox="0 0 200 200" role="img" aria-label="Criatura">
+    <svg className={`avatar ${flutuar && modo === 'cor' ? 'flutua' : ''} ${modo !== 'cor' ? modo : ''}`} width={tamanho} height={tamanho} viewBox="0 0 200 200" role="img" aria-label="Lumi">
       <defs>
         <radialGradient id={id} cx="38%" cy="28%" r="85%"><stop offset="0" stopColor={clara} /><stop offset=".5" stopColor={cor} /><stop offset="1" stopColor={escura} /></radialGradient>
       </defs>
@@ -101,13 +101,13 @@ export function TipoBadge({ tipo }) {
 }
 
 /** Moldura de "espécime" estilo catálogo de observatório. */
-export function Placa({ especieId, tipo, tamanho = 120, legenda }) {
+export function Placa({ especieId, tipo, tamanho = 120, legenda, modo = 'cor' }) {
   const cor = (TIPOS[tipo] ?? TIPOS.lunar).cor;
   return (
     <figure className="placa" style={{ '--tipo': cor }}>
       <div className="placa-arte">
         <span className="placa-anel" aria-hidden="true" />
-        <Avatar especieId={especieId} tipo={tipo} tamanho={tamanho} />
+        <Avatar especieId={especieId} tipo={tipo} tamanho={tamanho} modo={modo} />
       </div>
       <figcaption className="mono">{legenda ?? `Nº ${String(especieId).padStart(3, '0')}`}</figcaption>
     </figure>
@@ -122,6 +122,12 @@ export function Cabeca({ n, rotulo, titulo, children }) {
       {children && <p className="cabeca-sub">{children}</p>}
     </header>
   );
+}
+
+export function RaridadeBadge({ raridade }) {
+  const r = RARIDADES[raridade];
+  if (!r) return null;
+  return <span className={`raridade r-${raridade}`}>{r.nome}</span>;
 }
 
 export function StatusBadge({ status, tipo = 'reserva' }) {

@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,8 @@ import * as rTime from './routes/time.js';
 import * as rCreche from './routes/creche.js';
 import * as rDesafios from './routes/desafios.js';
 import * as rPainel from './routes/painel.js';
+import * as rCaptura from './routes/captura.js';
+import * as rLendas from './routes/lendas.js';
 
 const DIST = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const TIPOS_MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -25,11 +28,11 @@ const CABECALHOS_SEGURANCA = {
 };
 
 /** Cria o servidor HTTP. `agora` e `fetchFn` são injetáveis para os testes. */
-export function criarApp({ pool, config, agora = () => new Date(), fetchFn = fetch, dist = DIST }) {
+export function criarApp({ pool, config, agora = () => new Date(), fetchFn = fetch, dist = DIST, aleatorio = () => randomBytes(4).readUInt32BE() / 2 ** 32 }) {
   const especies = criarServicoEspecies({ pool, config, fetchFn, agora });
   const router = criarRoteador();
-  const ctx = { pool, config, especies };
-  for (const m of [rAuth, rTime, rCreche, rDesafios, rPainel]) m.registrar(router, ctx);
+  const ctx = { pool, config, especies, aleatorio };
+  for (const m of [rAuth, rTime, rCreche, rDesafios, rPainel, rCaptura, rLendas]) m.registrar(router, ctx);
 
   async function usuarioDoToken(req) {
     const h = req.headers.authorization ?? '';

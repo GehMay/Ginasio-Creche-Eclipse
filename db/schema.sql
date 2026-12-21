@@ -98,3 +98,54 @@ CREATE TABLE IF NOT EXISTS insignias (
   desafio_id     INTEGER REFERENCES desafios(id) ON DELETE SET NULL,
   conquistada_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ===== Captura, Lumidex e Lendas =====
+ALTER TABLE especies_cache ADD COLUMN IF NOT EXISTS raridade TEXT NOT NULL DEFAULT 'comum';
+ALTER TABLE especies_cache ADD COLUMN IF NOT EXISTS taxa_captura INTEGER;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'especies_raridade_ck') THEN
+    ALTER TABLE especies_cache ADD CONSTRAINT especies_raridade_ck CHECK (raridade IN ('comum','raro','mitico','lendario','divino'));
+  END IF;
+END $$;
+
+-- Cada linha = uma espécie já VISTA pelo treinador; capturas > 0 = já CAPTURADA (e quantas cópias tem).
+CREATE TABLE IF NOT EXISTS lumidex (
+  usuario_id          INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  especie_id          INTEGER NOT NULL,
+  visto_em            TIMESTAMPTZ NOT NULL DEFAULT now(),
+  capturas            INTEGER NOT NULL DEFAULT 0 CHECK (capturas >= 0),
+  primeira_captura_em TIMESTAMPTZ,
+  origem              TEXT NOT NULL DEFAULT 'selvagem' CHECK (origem IN ('selvagem','concessao','legado')),
+  PRIMARY KEY (usuario_id, especie_id)
+);
+
+CREATE TABLE IF NOT EXISTS captura_jogador (
+  usuario_id    INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  energia       INTEGER NOT NULL CHECK (energia >= 0),
+  atualizada_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS encontros (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  especie_id  INTEGER NOT NULL,
+  tentativas  INTEGER NOT NULL DEFAULT 3 CHECK (tentativas >= 0),
+  status      TEXT NOT NULL DEFAULT 'aberto' CHECK (status IN ('aberto','capturado','fugiu')),
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS encontros_um_aberto_uq ON encontros (usuario_id) WHERE status = 'aberto';
+
+-- Registro das concessões feitas pela Líder (míticos, lendários e divinos).
+CREATE TABLE IF NOT EXISTS concessoes (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  especie_id  INTEGER NOT NULL,
+  lider_id    INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+  motivo      TEXT NOT NULL CHECK (length(trim(motivo)) BETWEEN 3 AND 200),
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Quem já tinha criaturas no time antes da captura existir mantém essas espécies como capturadas.
+INSERT INTO lumidex (usuario_id, especie_id, capturas, primeira_captura_em, origem)
+SELECT usuario_id, especie_id, count(*), now(), 'legado' FROM criaturas GROUP BY usuario_id, especie_id
+ON CONFLICT (usuario_id, especie_id) DO NOTHING;

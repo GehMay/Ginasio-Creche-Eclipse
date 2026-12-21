@@ -23,7 +23,7 @@ export default function Perfil() {
 
   return (
     <section className="cartao estreito">
-      <Cabeca n="05" rotulo="Conta" titulo={<>Seu <em>perfil</em></>} />
+      <Cabeca n="10" rotulo="Conta" titulo={<>Seu <em>perfil</em></>} />
       <p className="mudo">{usuario.email} · {PAPEIS[usuario.papel]}</p>
       {usuario.insignia && <p className="selo"><Insignia tamanho={28} /> Insígnia Eclipse conquistada em {fmtData(usuario.insignia.conquistada_em.slice(0, 10))}</p>}
       <form className="formulario" onSubmit={salvar}>

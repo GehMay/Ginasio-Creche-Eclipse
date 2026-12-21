@@ -9,7 +9,7 @@ export const DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgresql://postg
 // "PokeAPI" falsa: mesma estrutura de resposta, nomes genéricos. Conta as chamadas para provar o cache.
 const ESPECIES = {
   1: { habitat: 'grassland', color: 'green' }, 2: { habitat: 'cave', color: 'purple' }, 3: { habitat: 'sea', color: 'blue' },
-  4: { habitat: 'urban', color: 'red' }, 5: { habitat: 'rare', color: 'white' }, 6: { habitat: null, color: 'green' },
+  4: { habitat: 'urban', color: 'red', capture_rate: 45 }, 5: { habitat: 'rare', color: 'white', legendary: true }, 6: { habitat: null, color: 'green' },
   7: { habitat: 'mountain', color: 'brown' }, 8: { habitat: 'forest', color: 'green' },
 };
 export function criarPokeapiFalsa() {
@@ -25,7 +25,7 @@ export function criarPokeapiFalsa() {
     const m = /\/pokemon-species\/(\d+)$/.exec(pathname);
     const e = m && ESPECIES[m[1]];
     if (!e) return { ok: false, status: 404, json: async () => ({}) };
-    return { ok: true, status: 200, json: async () => ({ id: Number(m[1]), name: `criatura-${m[1]}`, habitat: e.habitat ? { name: e.habitat } : null, color: { name: e.color } }) };
+    return { ok: true, status: 200, json: async () => ({ id: Number(m[1]), name: `criatura-${m[1]}`, habitat: e.habitat ? { name: e.habitat } : null, color: { name: e.color }, capture_rate: e.capture_rate ?? 255, is_legendary: !!e.legendary, is_mythical: !!e.mythical }) };
   };
   return f;
 }
@@ -37,7 +37,10 @@ export async function iniciar({ vagas = 5, agoraInicial = '2026-12-21T12:00:00Z'
   await migrar(pool);
   const relogio = { agora: new Date(agoraInicial) };
   const pokeapi = criarPokeapiFalsa();
-  const servidor = criarApp({ pool, config, agora: () => relogio.agora, fetchFn: pokeapi.fetch, dist: '/nao-existe' });
+  // Aleatoriedade controlável: por padrão sorteia "de verdade"; os testes podem fixar `sorte.valor`.
+  const sorte = { valor: null, seq: 0 };
+  const aleatorio = () => (sorte.valor ?? (((sorte.seq++ * 0.6180339887) % 1) || 0.5));
+  const servidor = criarApp({ pool, config, agora: () => relogio.agora, fetchFn: pokeapi.fetch, dist: '/nao-existe', aleatorio });
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${servidor.address().port}`;
 
@@ -66,13 +69,26 @@ export async function iniciar({ vagas = 5, agoraInicial = '2026-12-21T12:00:00Z'
     return { token: r.json.token, id: r.json.usuario.id, email, senha };
   }
 
+  /** Dá `n` capturas da espécie ao usuário (`u` = retorno de criarUsuario), direto no banco: atalho dos testes. */
+  async function capturar(u, especieId, n = 1) {
+    await chamar('GET', `/api/especies/${especieId}`, { token: u.token }); // garante a espécie no cache
+    await pool.query(
+      `INSERT INTO lumidex (usuario_id, especie_id, capturas, primeira_captura_em) VALUES ($1,$2,$3,now())
+       ON CONFLICT (usuario_id, especie_id) DO UPDATE SET capturas = lumidex.capturas + $3`, [u.id, especieId, n]);
+  }
+
   async function adicionarCriatura(token, especieId, apelido) {
+    const eu = await chamar('GET', '/api/me', { token });
+    await chamar('GET', `/api/especies/${especieId}`, { token }); // garante a espécie no cache
+    await pool.query(
+      `INSERT INTO lumidex (usuario_id, especie_id, capturas, primeira_captura_em) VALUES ($1,$2,1,now())
+       ON CONFLICT (usuario_id, especie_id) DO UPDATE SET capturas = lumidex.capturas + 1`, [eu.json.usuario.id, especieId]);
     const r = await chamar('POST', '/api/time', { token, corpo: { especie_id: especieId, apelido } });
     if (r.status !== 201) throw new Error(`falha ao adicionar criatura: ${r.texto}`);
     return r.json.criatura;
   }
 
   const encerrar = async () => { await new Promise((ok) => servidor.close(ok)); await pool.end(); };
-  return { chamar, criarUsuario, adicionarCriatura, pool, relogio, pokeapi, encerrar, config, base };
+  return { chamar, criarUsuario, adicionarCriatura, capturar, sorte, pool, relogio, pokeapi, encerrar, config, base };
 }
 export { pg };

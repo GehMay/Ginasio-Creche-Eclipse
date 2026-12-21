@@ -13,6 +13,9 @@ import Ranking from './paginas/Ranking.jsx';
 import Tipos from './paginas/Tipos.jsx';
 import Painel from './paginas/Painel.jsx';
 import Perfil from './paginas/Perfil.jsx';
+import Capturar from './paginas/Capturar.jsx';
+import Lumidex from './paginas/Lumidex.jsx';
+import Lendas from './paginas/Lendas.jsx';
 
 function Privada({ children, equipe = false }) {
   const { usuario, pronto, ehEquipe } = useAuth();
@@ -40,8 +43,11 @@ function Cabecalho() {
       </Link>
       <nav aria-label="Principal" className="nav">
         {usuario && <NavLink to="/time" className={link}>Meu Time</NavLink>}
+        {usuario && <NavLink to="/capturar" className={link}>Capturar</NavLink>}
+        {usuario && <NavLink to="/lumidex" className={link}>Lumidex</NavLink>}
         {usuario && <NavLink to="/creche" className={link}>Creche</NavLink>}
         {usuario && <NavLink to="/desafios" className={link}>Desafios</NavLink>}
+        {usuario && <NavLink to="/lendas" className={link}>Lendas</NavLink>}
         <NavLink to="/ranking" className={link}>Ranking</NavLink>
         <NavLink to="/tipos" className={link}>Tipos</NavLink>
         {ehEquipe && <NavLink to="/painel" className={link}>Painel</NavLink>}
@@ -74,6 +80,9 @@ export default function App() {
           <Route path="/ranking" element={<Ranking />} />
           <Route path="/tipos" element={<Tipos />} />
           <Route path="/time" element={<Privada><MeuTime /></Privada>} />
+          <Route path="/capturar" element={<Privada><Capturar /></Privada>} />
+          <Route path="/lumidex" element={<Privada><Lumidex /></Privada>} />
+          <Route path="/lendas" element={<Privada><Lendas /></Privada>} />
           <Route path="/creche" element={<Privada><Creche /></Privada>} />
           <Route path="/estadia/:id" element={<Privada><Estadia /></Privada>} />
           <Route path="/desafios" element={<Privada><Desafios /></Privada>} />

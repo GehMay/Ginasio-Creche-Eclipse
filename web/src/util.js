@@ -10,6 +10,11 @@ export const TIPOS = {
   engrenagem: { nome: 'Engrenagem', cor: '#E0A458', texto: '#2e1a05' },
 };
 
+export const RARIDADES = {
+  comum: { nome: 'Comum', ordem: 1 }, raro: { nome: 'Raro', ordem: 2 }, mitico: { nome: 'Mítico', ordem: 3 },
+  lendario: { nome: 'Lendário', ordem: 4 }, divino: { nome: 'Divino', ordem: 5 },
+};
+
 export const hojeLocal = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 export const somaDias = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
 export const fmtData = (iso) => (iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '');

@@ -9,7 +9,7 @@ export default function Ranking() {
   if (!r) return erro ? <Aviso erro={erro} /> : <Carregando />;
   return (
     <>
-      <Cabeca n="06" rotulo="Classificação" titulo={<>Quem já <em>enfrentou</em> Selene</>}>Ordenado por vitórias contra a Líder; no empate, vence quem precisou de menos desafios.</Cabeca>
+      <Cabeca n="07" rotulo="Classificação" titulo={<>Quem já <em>enfrentou</em> Selene</>}>Ordenado por vitórias contra a Líder; no empate, vence quem precisou de menos desafios.</Cabeca>
       {r.length === 0 ? <Vazio>Ninguém desafiou a Líder ainda. Seja o primeiro!</Vazio> : (
         <div className="cartao tabela-wrap">
           <table className="tabela">

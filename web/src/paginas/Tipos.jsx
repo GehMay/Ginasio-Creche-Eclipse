@@ -12,7 +12,7 @@ export default function Tipos() {
   if (!d) return erro ? <Aviso erro={erro} /> : <Carregando />;
   return (
     <>
-      <Cabeca n="07" rotulo="Compêndio" titulo={<>Os sete <em>tipos</em></>}>Sistema original do projeto. O tipo vem do habitat (ou, sem habitat, da cor) que a PokeAPI informa. Cada tipo tem vantagem sobre os dois seguintes do ciclo.</Cabeca>
+      <Cabeca n="08" rotulo="Compêndio" titulo={<>Os sete <em>tipos</em></>}>Sistema original do projeto. O tipo vem do habitat (ou, sem habitat, da cor) que a PokeAPI informa. Cada tipo tem vantagem sobre os dois seguintes do ciclo.</Cabeca>
       <section className="grade tipos">
         {d.tipos.map((t, i) => (
           <article key={t.id} className="cartao tipo" style={{ '--tipo': t.cor }}>

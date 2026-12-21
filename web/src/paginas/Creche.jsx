@@ -74,14 +74,14 @@ export default function Creche() {
 
   return (
     <>
-      <Cabeca n="02" rotulo="Creche" titulo={<>Descanso sob a <em>lua cheia</em></>}>Reserve uma estadia, acompanhe o diário e veja a ocupação dos próximos dias.</Cabeca>
+      <Cabeca n="04" rotulo="Creche" titulo={<>Descanso sob a <em>lua cheia</em></>}>Reserve uma estadia, acompanhe o diário e veja a ocupação dos próximos dias.</Cabeca>
       <p className="mudo">Diária de {luas(info.diaria)} · {info.vagas_por_dia} vagas por dia · até {info.max_noites} noites. Estadias de 7 noites ou mais ganham {info.desconto_semana_pct}% de desconto e quem tem a Insígnia Eclipse ganha mais {info.desconto_insignia_pct}% (teto de {info.desconto_maximo_pct}%).</p>
       <div className="duas-colunas">
         <section className="cartao">
           <h2>Nova reserva</h2>
-          {time.length === 0 ? <Vazio>Adicione uma criatura ao <Link to="/time">seu time</Link> para reservar.</Vazio> : (
+          {time.length === 0 ? <Vazio>Escale um lumi no <Link to="/time">seu time</Link> para reservar.</Vazio> : (
             <form className="formulario" onSubmit={reservar}>
-              <label>Criatura
+              <label>Lumi
                 <select value={f.criatura_id} onChange={(e) => setF({ ...f, criatura_id: e.target.value })}>
                   {time.map((c) => <option key={c.id} value={c.id}>{c.apelido || nomeBonito(c.nome)} (nível {c.nivel})</option>)}
                 </select>

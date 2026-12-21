@@ -1,74 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { get, post, patch, del } from '../api.js';
-import { Avatar, TipoBadge, Carregando, Aviso, Vazio, Cabeca, Placa } from '../componentes.jsx';
+import { TipoBadge, RaridadeBadge, Carregando, Aviso, Vazio, Cabeca, Placa } from '../componentes.jsx';
 import { nomeBonito } from '../util.js';
-
-function Busca({ onEscolher, desabilitado }) {
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState([]);
-  const [aberto, setAberto] = useState(false);
-  const [erro, setErro] = useState('');
-  const [ativo, setAtivo] = useState(-1);
-  const cont = useRef();
-
-  useEffect(() => {
-    if (q.trim().length < 2) { setRes([]); return; }
-    const h = setTimeout(async () => {
-      try { setErro(''); setRes((await get(`/especies/busca?q=${encodeURIComponent(q.trim())}`)).resultados); setAberto(true); setAtivo(-1); }
-      catch (e) { setErro(e.message); setRes([]); }
-    }, 250);
-    return () => clearTimeout(h);
-  }, [q]);
-
-  useEffect(() => {
-    const fora = (e) => { if (!cont.current?.contains(e.target)) setAberto(false); };
-    document.addEventListener('mousedown', fora);
-    return () => document.removeEventListener('mousedown', fora);
-  }, []);
-
-  const escolher = (r) => { setQ(''); setRes([]); setAberto(false); onEscolher(r); };
-  const teclas = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setAtivo((a) => Math.min(res.length - 1, a + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo((a) => Math.max(0, a - 1)); }
-    else if (e.key === 'Enter' && ativo >= 0) { e.preventDefault(); escolher(res[ativo]); }
-    else if (e.key === 'Escape') setAberto(false);
-  };
-
-  return (
-    <div className="busca" ref={cont}>
-      <label htmlFor="busca-especie">Buscar espécie (PokeAPI)</label>
-      <input id="busca-especie" role="combobox" aria-expanded={aberto} aria-controls="lista-especies" autoComplete="off" disabled={desabilitado}
-        placeholder="Digite ao menos 2 letras…" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={teclas} onFocus={() => res.length && setAberto(true)} />
-      {aberto && res.length > 0 && (
-        <ul id="lista-especies" role="listbox" className="sugestoes">
-          {res.map((r, i) => (
-            <li key={r.id} role="option" aria-selected={i === ativo} className={i === ativo ? 'ativo' : ''} onMouseDown={() => escolher(r)}>
-              <span>{nomeBonito(r.nome)}</span><small className="mudo">#{String(r.id).padStart(3, '0')}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      {aberto && q.trim().length >= 2 && res.length === 0 && !erro && <p className="mudo pequeno">Nenhuma espécie encontrada.</p>}
-      <Aviso erro={erro} />
-    </div>
-  );
-}
 
 export default function MeuTime() {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
-  const [escolhida, setEscolhida] = useState(null);
-  const [apelido, setApelido] = useState('');
-  const [salvando, setSalvando] = useState(false);
+  const [disp, setDisp] = useState([]);
+  const [salvando, setSalvando] = useState(0);
 
-  const carregar = () => get('/time').then(setDados).catch((e) => setErro(e.message));
+  const carregar = async () => {
+    try { const [d, x] = await Promise.all([get('/time'), get('/time/disponiveis')]); setDados(d); setDisp(x.disponiveis); }
+    catch (e) { setErro(e.message); }
+  };
   useEffect(() => { carregar(); }, []);
 
-  const adicionar = async (e) => {
-    e.preventDefault();
-    setErro(''); setSalvando(true);
-    try { await post('/time', { especie_id: escolhida.id, apelido }); setEscolhida(null); setApelido(''); await carregar(); }
-    catch (err) { setErro(err.message); } finally { setSalvando(false); }
+  const escalar = async (id) => {
+    setErro(''); setSalvando(id);
+    try { await post('/time', { especie_id: id }); await carregar(); } catch (err) { setErro(err.message); } finally { setSalvando(0); }
   };
   const remover = async (c) => {
     if (!confirm(`Remover ${c.apelido || nomeBonito(c.nome)} do time?`)) return;
@@ -85,29 +35,35 @@ export default function MeuTime() {
 
   return (
     <>
-      <Cabeca n="01" rotulo={`Meu time · ${dados.criaturas.length}/${dados.limite}`} titulo={<>Seu <em>time</em></>}>Busque espécies na PokeAPI e monte o grupo que vai lutar ou descansar.</Cabeca>
-      <section className="cartao com-busca">
-        <Busca onEscolher={setEscolhida} desabilitado={cheio} />
-        {cheio && <p className="mudo">Seu time está cheio. Remova uma criatura para adicionar outra.</p>}
-        {escolhida && (
-          <form className="linha-form" onSubmit={adicionar}>
-            <strong>{nomeBonito(escolhida.nome)} <small className="mudo">#{String(escolhida.id).padStart(3, '0')}</small></strong>
-            <label className="inline">Apelido (opcional)<input maxLength={30} value={apelido} onChange={(e) => setApelido(e.target.value)} /></label>
-            <button className="botao" disabled={salvando}>{salvando ? 'Adicionando…' : 'Adicionar ao time'}</button>
-            <button type="button" className="botao-sec" onClick={() => setEscolhida(null)}>Cancelar</button>
-          </form>
+      <Cabeca n="01" rotulo={`Meu time · ${dados.criaturas.length}/${dados.limite}`} titulo={<>Seu <em>time</em></>}>Os lumis que você capturou e escalou para lutar ou descansar.</Cabeca>
+      <section className="cartao">
+        <h2>Lumis capturados</h2>
+        {disp.length === 0 ? <p className="mudo">Você ainda não capturou nenhum lumi. <Link to="/capturar">Vá ao campo</Link> para começar.</p> : (
+          <>
+            <p className="mudo pequeno">Escale os lumis que você já capturou. Cada captura vale uma cópia no time.{cheio ? ' Seu time está cheio: remova um lumi para escalar outro.' : ''}</p>
+            <div className="escalar">
+              {disp.map((x) => (
+                <div key={x.id} className="escalar-item">
+                  <Placa especieId={x.id} tipo={x.tipo} tamanho={64} legenda={`Nº ${String(x.id).padStart(3, '0')}`} />
+                  <strong>{nomeBonito(x.nome)}</strong>
+                  <div className="linha"><TipoBadge tipo={x.tipo} /><RaridadeBadge raridade={x.raridade} /></div>
+                  <button className="botao-sec" disabled={cheio || x.livres < 1 || salvando === x.id} onClick={() => escalar(x.id)}>{x.livres < 1 ? 'Todos no time' : `Escalar · ${x.livres} livre${x.livres > 1 ? 's' : ''}`}</button>
+                </div>
+              ))}
+            </div>
+          </>
         )}
         <Aviso erro={erro} />
       </section>
 
-      {dados.criaturas.length === 0 ? <Vazio>Seu time está vazio. Busque uma espécie acima para começar.</Vazio> : (
+      {dados.criaturas.length === 0 ? <Vazio>Seu time está vazio. Escale um lumi capturado acima.</Vazio> : (
         <section className="grade cartoes-criaturas">
           {dados.criaturas.map((c) => (
             <article key={c.id} className="cartao criatura">
               <Placa especieId={c.especie_id} tipo={c.tipo} tamanho={104} />
               <h3>{c.apelido || nomeBonito(c.nome)}</h3>
               <p className="mudo pequeno">{c.apelido ? `${nomeBonito(c.nome)} · ` : ''}Espécie #{String(c.especie_id).padStart(3, '0')}</p>
-              <div className="linha"><TipoBadge tipo={c.tipo} /><span className="nivel">Nível {c.nivel}</span></div>
+              <div className="linha"><TipoBadge tipo={c.tipo} /><RaridadeBadge raridade={c.raridade} /><span className="nivel">Nível {c.nivel}</span></div>
               {c.hospedada && <p className="selo">Hospedada na creche</p>}
               <div className="linha botoes-peq">
                 <button className="botao-sec" onClick={() => renomear(c)}>Apelido</button>

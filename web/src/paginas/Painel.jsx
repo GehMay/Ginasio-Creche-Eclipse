@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get, post } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { StatusBadge, Carregando, Aviso, Vazio, Cabeca } from '../componentes.jsx';
-import { nomeBonito, fmtData, fmtDataHora, luas } from '../util.js';
+import { StatusBadge, RaridadeBadge, Carregando, Aviso, Vazio, Cabeca } from '../componentes.jsx';
+import { nomeBonito, fmtData, fmtDataHora, luas, RARIDADES } from '../util.js';
 
 const ACOES_RESERVA = {
   pendente: [['aprovar', 'Aprovar'], ['recusar', 'Recusar']],
@@ -21,6 +21,70 @@ function Resumo({ r }) {
     <section className="resumo" aria-label="Resumo">
       {itens.map(([nome, v]) => <div key={nome} className="numero"><strong>{v}</strong><span>{nome}</span></div>)}
     </section>
+  );
+}
+
+function Conceder() {
+  const [treinadores, setTreinadores] = useState([]);
+  const [lista, setLista] = useState([]);
+  const [f, setF] = useState({ usuario_id: '', especie_id: '', motivo: '' });
+  const [q, setQ] = useState('');
+  const [achados, setAchados] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [erro, setErro] = useState('');
+  const carregar = async () => { try { const [t, c] = await Promise.all([get('/lider/treinadores'), get('/lider/concessoes')]); setTreinadores(t.treinadores); setLista(c.concessoes); } catch (e) { setErro(e.message); } };
+  useEffect(() => { carregar(); }, []);
+  useEffect(() => {
+    if (q.trim().length < 2) { setAchados([]); return undefined; }
+    const h = setTimeout(() => get(`/especies/busca?q=${encodeURIComponent(q.trim())}`).then((r) => setAchados(r.resultados)).catch(() => setAchados([])), 250);
+    return () => clearTimeout(h);
+  }, [q]);
+  const enviar = async (e) => {
+    e.preventDefault(); setErro(''); setMsg('');
+    try {
+      const r = await post('/lider/conceder', { usuario_id: Number(f.usuario_id), especie_id: Number(f.especie_id), motivo: f.motivo });
+      setMsg(`${r.concedido.especie.nome} (${RARIDADES[r.concedido.especie.raridade].nome}) concedido a ${r.concedido.treinador}.`);
+      setF({ ...f, especie_id: '', motivo: '' }); setQ(''); await carregar();
+    } catch (err) { setErro(err.message); }
+  };
+  return (
+    <>
+      <section className="cartao">
+        <h2>Conceder um lumi</h2>
+        <p className="mudo pequeno">Míticos, lendários e divinos não aparecem no campo: só você os entrega, e cada concessão fica registrada com o motivo.</p>
+        <form className="formulario" onSubmit={enviar}>
+          <label>Treinador
+            <select required value={f.usuario_id} onChange={(e) => setF({ ...f, usuario_id: e.target.value })}>
+              <option value="">Escolha…</option>
+              {treinadores.map((t) => <option key={t.id} value={t.id}>{t.nome} ({t.email})</option>)}
+            </select>
+          </label>
+          <label>Buscar espécie pelo nome
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite ao menos 2 letras…" />
+          </label>
+          {achados.length > 0 && <div className="chips">{achados.map((a) => <button type="button" key={a.id} className={`chip ${String(a.id) === String(f.especie_id) ? 'marcado' : ''}`} onClick={() => setF({ ...f, especie_id: a.id })}>{a.nome} · #{a.id}</button>)}</div>}
+          <label>Número da espécie
+            <input type="number" required min="1" value={f.especie_id} onChange={(e) => setF({ ...f, especie_id: e.target.value })} />
+          </label>
+          <label>Motivo
+            <input required minLength={3} maxLength={200} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} placeholder="Ex.: resolveu o mistério da torre" />
+          </label>
+          <Aviso erro={erro} />
+          {msg && <p className="aviso ok" role="status">{msg}</p>}
+          <button className="botao">Conceder</button>
+        </form>
+      </section>
+      <h2>Concessões recentes</h2>
+      {lista.length === 0 ? <Vazio>Nenhuma concessão ainda.</Vazio> : (
+        <div className="lista-cartoes">
+          {lista.map((k) => (
+            <article key={k.id} className="cartao linha-reserva">
+              <div className="grow"><strong>{k.especie ?? `Espécie #${k.especie_id}`}</strong> <RaridadeBadge raridade={k.raridade} /> <span className="mudo">para {k.treinador}</span><p className="mudo pequeno">{k.motivo} · {fmtDataHora(k.criado_em)}</p></div>
+            </article>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -53,15 +117,17 @@ export default function Painel() {
 
   return (
     <>
-      <Cabeca n="04" rotulo="Administração" titulo={<>Painel {ehLider ? 'da ' : 'da '}<em>{ehLider ? 'Líder' : 'equipe'}</em></>} />
+      <Cabeca n="09" rotulo="Administração" titulo={<>Painel {ehLider ? 'da ' : 'da '}<em>{ehLider ? 'Líder' : 'equipe'}</em></>} />
       <Resumo r={resumo} />
       <Aviso erro={erro} />
       {msg && <p className="aviso ok" role="status">{msg}</p>}
       <div className="abas" role="tablist">
-        {[['reservas', 'Reservas'], ['desafios', 'Desafios'], ...(ehLider ? [['agenda', 'Agenda e equipe']] : [])].map(([k, n]) => (
+        {[['reservas', 'Reservas'], ['desafios', 'Desafios'], ...(ehLider ? [['agenda', 'Agenda e equipe'], ['conceder', 'Conceder lumi']] : [])].map(([k, n]) => (
           <button key={k} role="tab" aria-selected={aba === k} className={aba === k ? 'ativo' : ''} onClick={() => setAba(k)}>{n}</button>
         ))}
       </div>
+
+      {aba === 'conceder' && ehLider && <Conceder />}
 
       {aba === 'reservas' && (
         <>

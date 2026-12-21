@@ -36,7 +36,7 @@ export function registrar(r, ctx) {
     const id = await transacao(pool, async (db) => {
       await db.query("SELECT pg_advisory_xact_lock(hashtext('creche'))"); // mesma trava da creche: as regras se cruzam
       const { rows: [cr] } = await db.query('SELECT id FROM criaturas WHERE id = $1 AND usuario_id = $2', [criaturaId, c.user.id]);
-      if (!cr) throw erro(404, 'criatura_nao_encontrada', 'Criatura não encontrada no seu time.');
+      if (!cr) throw erro(404, 'criatura_nao_encontrada', 'Lumi não encontrado no seu time.');
       const { rows: [h] } = await db.query('SELECT id, inicio FROM horarios_lider WHERE id = $1', [horarioId]);
       if (!h) throw erro(404, 'horario_nao_encontrado', 'Horário não encontrado.');
       const inicio = new Date(h.inicio).toISOString();
@@ -47,7 +47,7 @@ export function registrar(r, ctx) {
       const falha = validarAgendamento({ inicio, agora: c.agora, criaturaHospedada: hosp.length > 0, jaTemDesafio: ja.length > 0 });
       if (falha) {
         const msgs = { horario_muito_proximo: `Agende com pelo menos ${ANTECEDENCIA_MINIMA_MIN} minutos de antecedência.`,
-          criatura_hospedada_nao_luta: 'Criatura hospedada na creche não pode lutar.', ja_tem_desafio_agendado: 'Você já tem um desafio agendado.' };
+          criatura_hospedada_nao_luta: 'Lumi hospedado na creche não pode lutar.', ja_tem_desafio_agendado: 'Você já tem um desafio agendado.' };
         throw erro(409, falha, msgs[falha]);
       }
       try {

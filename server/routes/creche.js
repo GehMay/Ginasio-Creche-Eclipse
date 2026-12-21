@@ -69,7 +69,7 @@ export function registrar(r, ctx) {
       // Serializa as reservas: sem isso, dois pedidos simultâneos poderiam ocupar a última vaga ao mesmo tempo.
       await db.query("SELECT pg_advisory_xact_lock(hashtext('creche'))");
       const { rows: [cr] } = await db.query('SELECT id FROM criaturas WHERE id = $1 AND usuario_id = $2', [criaturaId, c.user.id]);
-      if (!cr) throw erro(404, 'criatura_nao_encontrada', 'Criatura não encontrada no seu time.');
+      if (!cr) throw erro(404, 'criatura_nao_encontrada', 'Lumi não encontrado no seu time.');
 
       // Regra que liga os módulos: quem tem desafio marcado no período não pode ser hospedado.
       const { rows: conflito } = await db.query(
@@ -77,7 +77,7 @@ export function registrar(r, ctx) {
          WHERE d.criatura_id = $1 AND d.status = 'agendado'
            AND (h.inicio AT TIME ZONE 'America/Sao_Paulo')::date >= $2::date
            AND (h.inicio AT TIME ZONE 'America/Sao_Paulo')::date < $3::date`, [criaturaId, entrada, saida]);
-      if (conflito.length) throw erro(409, 'criatura_com_desafio_no_periodo', 'Essa criatura tem um desafio marcado nesse período.');
+      if (conflito.length) throw erro(409, 'criatura_com_desafio_no_periodo', 'Esse lumi tem um desafio marcado nesse período.');
 
       const ocupacao = await ocupacaoPorDia(db, entrada, saida);
       const lotado = ocupacao.find((d) => d.ocupadas >= config.vagasPorDia);
@@ -90,7 +90,7 @@ export function registrar(r, ctx) {
            VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [c.user.id, criaturaId, entrada, saida, v.bruto, v.descontoPct, v.total]);
         return nova.id;
       } catch (e) {
-        if (e.code === '23P01') throw erro(409, 'criatura_ja_reservada', 'Essa criatura já tem uma reserva nesse período.');
+        if (e.code === '23P01') throw erro(409, 'criatura_ja_reservada', 'Esse lumi já tem uma reserva nesse período.');
         throw e;
       }
     });
@@ -152,7 +152,7 @@ export function registrar(r, ctx) {
            WHERE d.criatura_id = $1 AND d.status = 'agendado'
              AND (h.inicio AT TIME ZONE 'America/Sao_Paulo')::date >= $2::date AND (h.inicio AT TIME ZONE 'America/Sao_Paulo')::date < $3::date`,
           [res.criatura_id, res.entrada, res.saida]);
-        if (conflito.length) throw erro(409, 'criatura_com_desafio_no_periodo', 'A criatura tem um desafio marcado nesse período.');
+        if (conflito.length) throw erro(409, 'criatura_com_desafio_no_periodo', 'O lumi tem um desafio marcado nesse período.');
       }
 
       let niveis = 0;

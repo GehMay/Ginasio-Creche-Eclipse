@@ -49,7 +49,7 @@ export default function Estadia() {
       <h2>Diário da estadia</h2>
       {ehEquipe && r.status === 'em_estadia' && (
         <form className="linha-form cartao" onSubmit={anotar}>
-          <input aria-label="Nova anotação" required maxLength={500} placeholder="Como foi o dia da criatura?" value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <input aria-label="Nova anotação" required maxLength={500} placeholder="Como foi o dia do lumi?" value={texto} onChange={(e) => setTexto(e.target.value)} />
           <button className="botao">Anotar</button>
         </form>
       )}

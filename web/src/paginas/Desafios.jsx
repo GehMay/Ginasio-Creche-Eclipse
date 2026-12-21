@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { Avatar, StatusBadge, TipoBadge, Carregando, Aviso, Vazio, Insignia, Cabeca } from '../componentes.jsx';
 import { nomeBonito, fmtDataHora, fmtHora, fmtDiaSemana } from '../util.js';
 
-const DICAS = { vantagem: 'Boa escolha contra os tipos da Líder.', desvantagem: 'Cuidado: o tipo dessa criatura sofre contra a Líder.', neutra: 'Confronto equilibrado.' };
+const DICAS = { vantagem: 'Boa escolha contra os tipos da Líder.', desvantagem: 'Cuidado: o tipo desse lumi sofre contra a Líder.', neutra: 'Confronto equilibrado.' };
 
 export default function Desafios() {
   const { usuario } = useAuth();
@@ -55,7 +55,7 @@ export default function Desafios() {
 
   return (
     <>
-      <Cabeca n="03" rotulo="Ginásio" titulo={<>Desafie a <em>Líder</em></>}>Escolha uma criatura e um horário livre. Vencer rende a Insígnia Eclipse.</Cabeca>
+      <Cabeca n="05" rotulo="Ginásio" titulo={<>Desafie a <em>Líder</em></>}>Escolha um lumi e um horário livre. Vencer rende a Insígnia Eclipse.</Cabeca>
       <section className="cartao lider">
         <Avatar especieId={5} tipo="lunar" tamanho={90} />
         <div className="grow">
@@ -68,7 +68,7 @@ export default function Desafios() {
       {time.length === 0 ? <Vazio>Monte seu <Link to="/time">time</Link> para desafiar a Líder.</Vazio> : (
         <section className="cartao">
           <h2>Agendar um desafio</h2>
-          <label className="inline">Criatura
+          <label className="inline">Lumi
             <select value={criatura} onChange={(e) => setCriatura(e.target.value)}>
               {time.map((c) => <option key={c.id} value={c.id} disabled={c.hospedada}>{c.apelido || nomeBonito(c.nome)}{c.hospedada ? ' — hospedada, não pode lutar' : ''}</option>)}
             </select>
