@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ginasio-creche-eclipse
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /saude
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: LIDER_EMAIL
+        sync: false
+      - key: LIDER_SENHA
+        sync: false
