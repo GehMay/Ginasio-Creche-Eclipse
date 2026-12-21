@@ -61,6 +61,7 @@ Testes (usam um PostgreSQL real e uma PokeAPI falsa): `DATABASE_URL=postgresql:/
 
 - **Back-end:** Node.js puro (`node:http`), sem Express. Roteador e autenticação próprios (scrypt para senhas, token assinado com HMAC-SHA256, limite de tentativas de login, cabeçalhos de segurança com CSP).
 - **Banco:** PostgreSQL. Uma restrição `EXCLUDE` (gist) impede reservas sobrepostas da mesma criatura; um índice único parcial impede dois desafios no mesmo horário; `pg_advisory_xact_lock` serializa reservas e desafios para respeitar a capacidade sob concorrência.
+- **Nomes originais:** a PokeAPI fornece número, habitat e cor. O nome exibido é gerado a partir do número (`server/rules/nomes.js`), sem usar o nome oficial.
 - **PokeAPI:** lista de nomes em cache por 7 dias (autocomplete) e detalhe da espécie por 30 dias, com uso do cache antigo se a API falhar.
 - **Front-end:** React 18, react-router, Vite. Criaturas são SVGs originais, coloridos pelo tipo.
 

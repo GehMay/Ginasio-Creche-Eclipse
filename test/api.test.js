@@ -1,3 +1,4 @@
+import { nomeOriginal } from '../server/rules/nomes.js';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { iniciar } from './helpers.js';
@@ -54,10 +55,12 @@ test('segurança básica: cabeçalhos, método, rota inexistente e JSON inválid
 test('Meu Time: busca na PokeAPI com cache, limite e tipos derivados', async () => {
   const u = await t.criarUsuario('Bia');
   assert.equal((await t.chamar('GET', '/api/especies/busca?q=cri', {})).status, 401);
-  const b = await t.chamar('GET', '/api/especies/busca?q=criat', { token: u.token });
-  assert.equal(b.json.resultados.length, 8);
+  const nome3 = nomeOriginal(3);
+  const b = await t.chamar('GET', `/api/especies/busca?q=${nome3.toLowerCase()}`, { token: u.token });
+  assert.ok(b.json.resultados.some((x) => x.id === 3 && x.nome === nome3), 'busca pelo nome original');
+  assert.equal((await t.chamar('GET', '/api/especies/busca?q=criat', { token: u.token })).json.resultados.length, 0, 'o nome vindo da PokeAPI não é exposto');
   const antes = t.pokeapi.chamadas.length;
-  await t.chamar('GET', '/api/especies/busca?q=criatura-3', { token: u.token });
+  await t.chamar('GET', `/api/especies/busca?q=${nome3.toLowerCase()}`, { token: u.token });
   assert.equal(t.pokeapi.chamadas.length, antes, 'catálogo vem do cache, sem nova chamada');
   assert.deepEqual((await t.chamar('GET', '/api/especies/busca?q=a', { token: u.token })).json.resultados, [], 'busca curta demais');
   assert.deepEqual((await t.chamar('GET', "/api/especies/busca?q=%27%3B%20DROP%20TABLE", { token: u.token })).json.resultados, [], 'entrada maliciosa é neutralizada');

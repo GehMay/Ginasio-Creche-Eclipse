@@ -1,5 +1,6 @@
 import { derivarTipo } from '../rules/tipos.js';
 import { erro } from '../http.js';
+import { nomeOriginal } from '../rules/nomes.js';
 
 const DIA = 86400000;
 const CATALOGO_TTL = 7 * DIA;
@@ -31,7 +32,7 @@ export function criarServicoEspecies({ pool, config, fetchFn = fetch, agora = ()
       const nomes = [];
       for (const it of dados.results ?? []) {
         const m = /\/pokemon-species\/(\d+)\/?$/.exec(it.url ?? '');
-        if (m && typeof it.name === 'string') { ids.push(Number(m[1])); nomes.push(it.name); }
+        if (m && typeof it.name === 'string') { ids.push(Number(m[1])); nomes.push(nomeOriginal(Number(m[1]))); }
       }
       if (!ids.length) throw erro(502, 'pokeapi_indisponivel', 'Resposta inesperada da PokeAPI.');
       await pool.query(
@@ -71,7 +72,7 @@ export function criarServicoEspecies({ pool, config, fetchFn = fetch, agora = ()
         `INSERT INTO especies_cache (id, nome, habitat, cor, tipo) VALUES ($1,$2,$3,$4,$5)
          ON CONFLICT (id) DO UPDATE SET nome=$2, habitat=$3, cor=$4, tipo=$5, atualizado_em=now()
          RETURNING *`,
-        [id, String(d.name), habitat, cor, tipo],
+        [id, nomeOriginal(id), habitat, cor, tipo],
       );
       return novo;
     } catch (e) {

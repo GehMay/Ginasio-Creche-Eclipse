@@ -106,7 +106,7 @@ export default function MeuTime() {
             <article key={c.id} className="cartao criatura">
               <Placa especieId={c.especie_id} tipo={c.tipo} tamanho={104} />
               <h3>{c.apelido || nomeBonito(c.nome)}</h3>
-              <p className="mudo pequeno">{c.apelido ? `${nomeBonito(c.nome)} · ` : 'Espécie '}#{String(c.especie_id).padStart(3, '0')}</p>
+              <p className="mudo pequeno">{c.apelido ? `${nomeBonito(c.nome)} · ` : ''}Espécie #{String(c.especie_id).padStart(3, '0')}</p>
               <div className="linha"><TipoBadge tipo={c.tipo} /><span className="nivel">Nível {c.nivel}</span></div>
               {c.hospedada && <p className="selo">Hospedada na creche</p>}
               <div className="linha botoes-peq">
