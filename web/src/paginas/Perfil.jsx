@@ -11,6 +11,13 @@ export default function Perfil() {
   const [nome, setNome] = useState(usuario.nome);
   const [erro, setErro] = useState('');
   const [ok, setOk] = useState('');
+  const [s, setS] = useState({ atual: '', nova: '' });
+  const [msgSenha, setMsgSenha] = useState(null);
+  const trocarSenha = async (e) => {
+    e.preventDefault(); setMsgSenha(null);
+    try { await patch('/me/senha', { senha_atual: s.atual, senha_nova: s.nova }); setS({ atual: '', nova: '' }); setMsgSenha({ ok: true, texto: 'Senha alterada.' }); }
+    catch (err) { setMsgSenha({ ok: false, texto: err.message }); }
+  };
 
   const salvar = async (e) => {
     e.preventDefault(); setErro(''); setOk('');
@@ -31,6 +38,13 @@ export default function Perfil() {
         <Aviso erro={erro} />
         {ok && <p className="aviso ok" role="status">{ok}</p>}
         <button className="botao">Salvar</button>
+      </form>
+      <h2>Senha</h2>
+      <form className="formulario" onSubmit={trocarSenha}>
+        <label>Senha atual<input type="password" required autoComplete="current-password" value={s.atual} onChange={(e) => setS({ ...s, atual: e.target.value })} /></label>
+        <label>Nova senha<input type="password" required minLength={usuario.papel === 'treinador' ? 8 : 12} autoComplete="new-password" value={s.nova} onChange={(e) => setS({ ...s, nova: e.target.value })} /></label>
+        {msgSenha && <p className={`aviso ${msgSenha.ok ? 'ok' : 'erro'}`} role="status">{msgSenha.texto}</p>}
+        <button className="botao-sec">Trocar senha</button>
       </form>
       <h2>Tema</h2>
       <div className="linha">

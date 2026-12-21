@@ -24,6 +24,8 @@ export function registrar(r, ctx) {
   r.post('/api/auth/cadastro', async (c) => {
     validarCadastro(c.body);
     const email = c.body.email.trim().toLowerCase();
+    // O e-mail da Líder é reservado: ninguém pode ocupá-lo antes de a conta existir.
+    if (config.liderEmail && email === config.liderEmail.trim().toLowerCase()) throw erro(409, 'email_em_uso', 'Já existe uma conta com esse e-mail.');
     try {
       const { rows: [u] } = await pool.query(
         'INSERT INTO usuarios (nome, email, senha_hash) VALUES ($1,$2,$3) RETURNING id, papel',
@@ -48,6 +50,17 @@ export function registrar(r, ctx) {
   }, { auth: false });
 
   r.get('/api/me', async (c) => ({ usuario: await usuarioPublico(pool, c.user.id) }));
+
+  r.patch('/api/me/senha', async (c) => {
+    const { senha_atual: atual, senha_nova: nova } = c.body;
+    const minimo = c.user.papel === 'treinador' ? 8 : 12;
+    if (typeof nova !== 'string' || nova.length < minimo || nova.length > 100) throw erro(400, 'senha_invalida', `A nova senha precisa ter de ${minimo} a 100 caracteres.`);
+    limitarLogin(`senha|${c.user.id}`, c.agora.getTime());
+    const { rows: [u] } = await pool.query('SELECT senha_hash FROM usuarios WHERE id = $1', [c.user.id]);
+    if (!(await conferirSenha(String(atual ?? ''), u.senha_hash))) throw erro(403, 'senha_incorreta', 'A senha atual não confere.');
+    await pool.query('UPDATE usuarios SET senha_hash = $2 WHERE id = $1', [c.user.id, await hashSenha(nova)]);
+    return { ok: true };
+  });
 
   r.patch('/api/me', async (c) => {
     const { nome, tema } = c.body;

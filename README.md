@@ -89,6 +89,13 @@ Tema claro, celular e outras telas: pasta `docs/prints/`. Os prints usam dados d
 - Lumi hospedado não luta; lumi com desafio marcado não pode ser reservado.
 - A Líder atende de terça a sábado, das 14h às 17h (UTC-3). Só ela registra o resultado, e vencer concede a Insígnia uma única vez.
 
+## Quem pode fazer o quê
+
+- **Cadastro público** cria sempre um **treinador**. Não há como escolher outro papel, nem pelo cadastro nem pelo perfil.
+- **Líder:** uma única conta, criada pelo servidor na primeira inicialização a partir de `LIDER_EMAIL` e `LIDER_SENHA` (senha com 12+ caracteres). Só ela concede lumis especiais, gera horários, registra resultados de desafios e promove alguém à equipe. O e-mail da Líder é reservado: ninguém consegue cadastrá-lo antes. A senha pode ser trocada no Perfil.
+- **Equipe:** aprova e recusa reservas e faz check-in/out. Não concede lumis e não promove ninguém.
+- As credenciais da Líder **nunca vão para o repositório**: ficam nas variáveis de ambiente do Render.
+
 ## Como rodar
 
 Requisitos: Node 22+ e PostgreSQL 14+ (com a extensão `btree_gist`, disponível no Supabase).
