@@ -245,3 +245,4 @@ label.inline { flex-direction: row; align-items: center; gap: .8rem; } label.inl
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .entrada, .revelar, .conteudo { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+.placa-arte .avatar { width: 68%; height: auto; position: relative; }
