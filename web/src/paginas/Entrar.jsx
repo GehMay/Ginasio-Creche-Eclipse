@@ -1,3 +1,4 @@
+import { LuaFases } from '../efeitos.jsx';
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
@@ -24,6 +25,8 @@ export default function Entrar() {
   const campo = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
 
   return (
+    <div className="entrar-grade">
+    <div className="entrar-arte"><LuaFases /><p className="mono eyebrow"><span>Vila Lunária</span> Eclipse</p><h1>Entre na <em>noite</em> da Vila.</h1></div>
     <section className="cartao estreito">
       <div className="abas" role="tablist">
         <button role="tab" aria-selected={modo === 'entrar'} className={modo === 'entrar' ? 'ativo' : ''} onClick={() => setModo('entrar')}>Entrar</button>
@@ -38,5 +41,6 @@ export default function Entrar() {
         <button className="botao" disabled={enviando}>{enviando ? 'Aguarde…' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}</button>
       </form>
     </section>
+    </div>
   );
 }

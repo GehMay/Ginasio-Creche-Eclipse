@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { patch } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Aviso, Insignia } from '../componentes.jsx';
+import { Aviso, Insignia, Cabeca } from '../componentes.jsx';
 import { fmtData } from '../util.js';
 
 const PAPEIS = { treinador: 'Treinador', equipe: 'Equipe da creche', lider: 'Líder do ginásio' };
@@ -23,7 +23,7 @@ export default function Perfil() {
 
   return (
     <section className="cartao estreito">
-      <h1>Perfil</h1>
+      <Cabeca n="05" rotulo="Conta" titulo={<>Seu <em>perfil</em></>} />
       <p className="mudo">{usuario.email} · {PAPEIS[usuario.papel]}</p>
       {usuario.insignia && <p className="selo"><Insignia tamanho={28} /> Insígnia Eclipse conquistada em {fmtData(usuario.insignia.conquistada_em.slice(0, 10))}</p>}
       <form className="formulario" onSubmit={salvar}>

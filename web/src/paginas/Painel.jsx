@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get, post } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { StatusBadge, Carregando, Aviso, Vazio } from '../componentes.jsx';
+import { StatusBadge, Carregando, Aviso, Vazio, Cabeca } from '../componentes.jsx';
 import { nomeBonito, fmtData, fmtDataHora, luas } from '../util.js';
 
 const ACOES_RESERVA = {
@@ -53,7 +53,7 @@ export default function Painel() {
 
   return (
     <>
-      <h1>Painel {ehLider ? 'da Líder' : 'da equipe'}</h1>
+      <Cabeca n="04" rotulo="Administração" titulo={<>Painel {ehLider ? 'da ' : 'da '}<em>{ehLider ? 'Líder' : 'equipe'}</em></>} />
       <Resumo r={resumo} />
       <Aviso erro={erro} />
       {msg && <p className="aviso ok" role="status">{msg}</p>}

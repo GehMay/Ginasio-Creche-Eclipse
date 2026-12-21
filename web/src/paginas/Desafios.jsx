@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get, post } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { Avatar, StatusBadge, TipoBadge, Carregando, Aviso, Vazio, Insignia } from '../componentes.jsx';
+import { Avatar, StatusBadge, TipoBadge, Carregando, Aviso, Vazio, Insignia, Cabeca } from '../componentes.jsx';
 import { nomeBonito, fmtDataHora, fmtHora, fmtDiaSemana } from '../util.js';
 
 const DICAS = { vantagem: 'Boa escolha contra os tipos da Líder.', desvantagem: 'Cuidado: o tipo dessa criatura sofre contra a Líder.', neutra: 'Confronto equilibrado.' };
@@ -55,7 +55,7 @@ export default function Desafios() {
 
   return (
     <>
-      <h1>Desafios</h1>
+      <Cabeca n="03" rotulo="Ginásio" titulo={<>Desafie a <em>Líder</em></>}>Escolha uma criatura e um horário livre. Vencer rende a Insígnia Eclipse.</Cabeca>
       <section className="cartao lider">
         <Avatar especieId={5} tipo="lunar" tamanho={90} />
         <div className="grow">

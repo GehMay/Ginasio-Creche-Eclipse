@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, post, patch, del } from '../api.js';
-import { Avatar, TipoBadge, Carregando, Aviso, Vazio } from '../componentes.jsx';
+import { Avatar, TipoBadge, Carregando, Aviso, Vazio, Cabeca, Placa } from '../componentes.jsx';
 import { nomeBonito } from '../util.js';
 
 function Busca({ onEscolher, desabilitado }) {
@@ -85,7 +85,7 @@ export default function MeuTime() {
 
   return (
     <>
-      <h1>Meu Time <span className="contador">{dados.criaturas.length}/{dados.limite}</span></h1>
+      <Cabeca n="01" rotulo={`Meu time · ${dados.criaturas.length}/${dados.limite}`} titulo={<>Seu <em>time</em></>}>Busque espécies na PokeAPI e monte o grupo que vai lutar ou descansar.</Cabeca>
       <section className="cartao com-busca">
         <Busca onEscolher={setEscolhida} desabilitado={cheio} />
         {cheio && <p className="mudo">Seu time está cheio. Remova uma criatura para adicionar outra.</p>}
@@ -104,9 +104,9 @@ export default function MeuTime() {
         <section className="grade cartoes-criaturas">
           {dados.criaturas.map((c) => (
             <article key={c.id} className="cartao criatura">
-              <Avatar especieId={c.especie_id} tipo={c.tipo} tamanho={110} />
+              <Placa especieId={c.especie_id} tipo={c.tipo} tamanho={104} />
               <h3>{c.apelido || nomeBonito(c.nome)}</h3>
-              {c.apelido && <p className="mudo pequeno">{nomeBonito(c.nome)} · #{String(c.especie_id).padStart(3, '0')}</p>}
+              <p className="mudo pequeno">{c.apelido ? `${nomeBonito(c.nome)} · ` : 'Espécie '}#{String(c.especie_id).padStart(3, '0')}</p>
               <div className="linha"><TipoBadge tipo={c.tipo} /><span className="nivel">Nível {c.nivel}</span></div>
               {c.hospedada && <p className="selo">Hospedada na creche</p>}
               <div className="linha botoes-peq">

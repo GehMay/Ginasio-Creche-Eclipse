@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get } from '../api.js';
-import { Carregando, Aviso, Vazio, Insignia } from '../componentes.jsx';
+import { Carregando, Aviso, Vazio, Insignia, Cabeca } from '../componentes.jsx';
 
 export default function Ranking() {
   const [r, setR] = useState(null);
@@ -9,8 +9,7 @@ export default function Ranking() {
   if (!r) return erro ? <Aviso erro={erro} /> : <Carregando />;
   return (
     <>
-      <h1>Ranking de treinadores</h1>
-      <p className="mudo">Ordenado por vitórias contra a Líder Selene; em caso de empate, vence quem precisou de menos desafios.</p>
+      <Cabeca n="06" rotulo="Classificação" titulo={<>Quem já <em>enfrentou</em> Selene</>}>Ordenado por vitórias contra a Líder; no empate, vence quem precisou de menos desafios.</Cabeca>
       {r.length === 0 ? <Vazio>Ninguém desafiou a Líder ainda. Seja o primeiro!</Vazio> : (
         <div className="cartao tabela-wrap">
           <table className="tabela">

@@ -36,7 +36,31 @@ export function Avatar({ especieId = 0, tipo = 'lunar', tamanho = 120, flutuar =
 export function TipoBadge({ tipo }) {
   const t = TIPOS[tipo];
   if (!t) return null;
-  return <span className="badge" style={{ background: t.cor, color: t.texto }}>{t.nome}</span>;
+  return <span className="badge"><i style={{ background: t.cor }} />{t.nome}</span>;
+}
+
+/** Moldura de "espécime" estilo catálogo de observatório. */
+export function Placa({ especieId, tipo, tamanho = 120, legenda }) {
+  const cor = (TIPOS[tipo] ?? TIPOS.lunar).cor;
+  return (
+    <figure className="placa" style={{ '--tipo': cor }}>
+      <div className="placa-arte">
+        <span className="placa-anel" aria-hidden="true" />
+        <Avatar especieId={especieId} tipo={tipo} tamanho={tamanho} />
+      </div>
+      <figcaption className="mono">{legenda ?? `Nº ${String(especieId).padStart(3, '0')}`}</figcaption>
+    </figure>
+  );
+}
+
+export function Cabeca({ n, rotulo, titulo, children }) {
+  return (
+    <header className="cabeca">
+      <p className="mono eyebrow"><span>{n}</span> {rotulo}</p>
+      <h1>{titulo}</h1>
+      {children && <p className="cabeca-sub">{children}</p>}
+    </header>
+  );
 }
 
 export function StatusBadge({ status, tipo = 'reserva' }) {

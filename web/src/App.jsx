@@ -2,6 +2,7 @@ import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-route
 import { useAuth } from './auth.jsx';
 import { patch } from './api.js';
 import { Carregando } from './componentes.jsx';
+import { Ceu } from './efeitos.jsx';
 import Inicio from './paginas/Inicio.jsx';
 import Entrar from './paginas/Entrar.jsx';
 import MeuTime from './paginas/MeuTime.jsx';
@@ -35,7 +36,7 @@ function Cabecalho() {
     <header className="cabecalho">
       <Link to="/" className="marca" aria-label="Ginásio & Creche Eclipse — início">
         <span className="lua" aria-hidden="true" />
-        <span>Ginásio &amp; Creche <strong>Eclipse</strong></span>
+        <span className="marca-nome">Eclipse<small className="mono">Ginásio &amp; Creche</small></span>
       </Link>
       <nav aria-label="Principal" className="nav">
         {usuario && <NavLink to="/time" className={link}>Meu Time</NavLink>}
@@ -46,7 +47,7 @@ function Cabecalho() {
         {ehEquipe && <NavLink to="/painel" className={link}>Painel</NavLink>}
       </nav>
       <div className="acoes">
-        <button className="icone" onClick={alternarTema} aria-label="Alternar tema claro/escuro" title="Alternar tema">◐</button>
+        <button className="icone" onClick={alternarTema} aria-label="Alternar tema claro/escuro" title="Alternar tema"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button>
         {usuario ? (
           <>
             <Link to="/perfil" className="usuario">{usuario.nome.split(' ')[0]}</Link>
@@ -61,12 +62,13 @@ function Cabecalho() {
 }
 
 export default function App() {
+  const loc = useLocation();
   return (
     <>
-      <div className="estrelas" aria-hidden="true" />
+      <Ceu />
       <Cabecalho />
-      <main className="conteudo">
-        <Routes>
+      <main className="conteudo" key={loc.pathname}>
+        <Routes location={loc}>
           <Route path="/" element={<Inicio />} />
           <Route path="/entrar" element={<Entrar />} />
           <Route path="/ranking" element={<Ranking />} />
@@ -81,6 +83,10 @@ export default function App() {
         </Routes>
       </main>
       <footer className="rodape">
+        <div className="rodape-topo">
+          <span className="marca-nome">Eclipse<small className="mono">Vila Lunária</small></span>
+          <p className="mono">Projeto de estudo · feito com React, Node e PostgreSQL</p>
+        </div>
         <p>Projeto de fã, sem fins lucrativos, criado para estudo e inspirado nos jogos e na série Pokémon. Não é afiliado, patrocinado nem aprovado por The Pokémon Company, Nintendo, Game Freak ou Creatures. Pokémon e nomes relacionados são marcas de seus respectivos donos. Todas as ilustrações são originais.</p>
         <p lang="en">Unofficial fan project for study purposes, inspired by the Pokémon games and series. Not affiliated with, sponsored or endorsed by The Pokémon Company, Nintendo, Game Freak or Creatures. Pokémon and related names are trademarks of their respective owners. All illustrations are original.</p>
       </footer>

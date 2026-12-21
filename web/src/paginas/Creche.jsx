@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { get, post } from '../api.js';
-import { Avatar, StatusBadge, Carregando, Aviso, Vazio } from '../componentes.jsx';
+import { Avatar, StatusBadge, Carregando, Aviso, Vazio, Cabeca } from '../componentes.jsx';
 import { nomeBonito, hojeLocal, somaDias, fmtData, luas } from '../util.js';
 
 function Calendario({ mes, setMes }) {
@@ -74,7 +74,7 @@ export default function Creche() {
 
   return (
     <>
-      <h1>Creche</h1>
+      <Cabeca n="02" rotulo="Creche" titulo={<>Descanso sob a <em>lua cheia</em></>}>Reserve uma estadia, acompanhe o diário e veja a ocupação dos próximos dias.</Cabeca>
       <p className="mudo">Diária de {luas(info.diaria)} · {info.vagas_por_dia} vagas por dia · até {info.max_noites} noites. Estadias de 7 noites ou mais ganham {info.desconto_semana_pct}% de desconto e quem tem a Insígnia Eclipse ganha mais {info.desconto_insignia_pct}% (teto de {info.desconto_maximo_pct}%).</p>
       <div className="duas-colunas">
         <section className="cartao">
